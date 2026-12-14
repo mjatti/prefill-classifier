@@ -59,15 +59,45 @@ tokens, and prompts in a batch must share their first token.
 
 ## Results and limits
 
+Below is an example of a single classification. The model outputs only class_probabilities, all other information is added by the classification script.
+
+ ```json
+   {
+     "pmid": "40713495",
+     "title": "Soft graph clustering for single-cell RNA sequencing data.",
+     "year": "2025",
+     "doi": "10.1186/s12859-025-06231-z",
+     "backend": "async",
+     "batch_size": 8,
+     "token_count": 817,
+     "padded_token_count": 819,
+     "raw_logits": [17.75, 21.125, 28.375, 20.0, 21.25],
+     "class_probabilities": [
+       0.0000242579,
+       0.000708920,
+       0.998233358,
+       0.000230153,
+       0.000803311
+     ],
+     "predicted_class_id": 3,
+     "predicted_class_label": "Other bioinformatics and computational biology",
+     "top1_confidence": 0.99823335844804,
+     "margin": 0.9974300471126892,
+     "normalized_entropy_confidence": 0.9907938460020806,
+     "permitted_mass": 0.9999830972711402,
+     "shared_prefix_length": 310
+   }
+ ```
+
+ The record predicts class 3 (Other bioinformatics and computational biology) with probability 0.9982. There is no ground-truth label (yet) in the artifact, so this is a prediction/confidence example, not an accuracy
+ example.
+
 Qwen3.5-27B BF16 on the M4 Air, using length bucketing and a shared prefix:
 
 | Backend | Abstracts | Batch | Time | Useful tokens/s | Abstracts/min | Peak MLX |
 |---|---:|---:|---:|---:|---:|---:|
 | Per-matrix | 98 | 8 | 1,148 s | 58.91 | 5.12 | 1.156 GiB |
 
-Peak MLX is allocator memory, not total system memory. An informal qualitative
-review of a small sample found the classifications promising. **Classification
-accuracy: pending**, because the dataset has no ground-truth labels.
 
 ## Future work
 
