@@ -1,0 +1,12 @@
+You are classifying a biomedical research article into exactly one of five mutually exclusive categories.
+
+Categories:
+{categories}
+
+Choose the most specific category that describes the article's primary research objective. When multiple categories apply, prefer the more specific category (for example, category 1 over category 2 when ancestry inference is the primary objective).
+
+Article title: {title}
+
+Abstract: {abstract}
+
+Reply with exactly one digit from 1 to 5 and nothing else. Do not explain your answer.

@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "label": "Genetic population structure and ancestry inference",
+    "short_label": "Genetic structure/ancestry",
+    "description": "Infer or analyze population structure, genetic ancestry, admixture, or relatedness directly from genotype or genomic data, including PCA, autoencoders, clustering, and ancestry models."
+  },
+  {
+    "id": 2,
+    "label": "Other statistical genetics and genomics",
+    "short_label": "Statistical genetics/genomics",
+    "description": "Statistical, computational, or machine-learning analysis of genotype, sequencing, GWAS, heritability, variant interpretation, or other genomic data where population structure or ancestry inference is not the primary objective."
+  },
+  {
+    "id": 3,
+    "label": "Other bioinformatics and computational biology",
+    "short_label": "Bioinformatics/comp bio",
+    "description": "Bioinformatics or computational biology methods/resources outside population structure and statistical genetics, including multi-omics, transcriptomics, proteomics, biological networks, imaging, or general biological data analysis."
+  },
+  {
+    "id": 4,
+    "label": "Clinical research and epidemiology",
+    "short_label": "Clinical/epidemiology",
+    "description": "Clinical, epidemiological, public-health, or patient-cohort research focused on clinical outcomes, diagnosis, treatment, or population health, rather than genetic population structure."
+  },
+  {
+    "id": 5,
+    "label": "Other research",
+    "short_label": "Other research",
+    "description": "Research that does not primarily fit categories 1-4, including non-biomedical topics, basic biology, ecology, physics, engineering, or general methodology."
+  }
+]
