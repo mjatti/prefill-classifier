@@ -6,15 +6,15 @@ This repository is a PoC of using a too-big-to-fit LLM on a device with 16GB of 
 
 [Qwen3.5-27B-BF16](https://huggingface.co/Qwen/Qwen3.5-27B) is an open-weight, unquantized 27 billion parameter model that surpasses GPT-5 mini on some benchmarks reported in its model card. Loading its weights in full typically requires a machine with 64GB of RAM. So what gives?
 
-## All prefill, no decode
+## Cutting corners -  all prefill, no decode
 
 When processing a prompt, an LLM _prefills_ the model state by passing the prompt through the model, layer by layer. The output of the last layer is a hidden representation of the prompt. It is converted to logits for the possible next tokens. In this demo, abstracts are classified into five groups based on their field.
 
 In essence, we request a classification result as the first token and read its logits without performing the decoding phase. This drastically lowers computation requirements, while leveraging the massive training large models have undergone. We hypothesize that these zero-shot classification results are akin to what a non-thinking model would output as text, but this remains unvalidated. For background on prefill and decode, see [SARATHI](https://arxiv.org/abs/2308.16369).
 
-## Loading a layer at a time
+## Making it fit -  loading a layer at a time
 
-A model such as Qwen3.5-27B consists of 64 layers. To fit it on a device with limited memory, a fast SSD can load the next layer asynchronously while the GPU processes the previous one. In our tests, the layered model used around 1GB of MLX allocator memory. Batching allows the GPU to process several abstracts while each set of weights is loaded. At 60 useful tokens per second and 800 tokens per abstract, the theoretical throughput is approximately 270 abstracts per hour.
+A model such as Qwen3.5-27B consists of 64 layers. To fit it on a device with limited memory, a fast SSD can load the next layer asynchronously while the GPU processes the previous one. In our tests, the layered model used around 1GB of memory allocated by [MLX](https://github.com/ml-explore/mlx), Apple's machine-learning framework for Apple silicon. This is not the total system memory used. Batching allows the GPU to process several abstracts while each set of weights is loaded. At 60 useful tokens per second and 800 tokens per abstract, the theoretical throughput is approximately 270 abstracts per hour.
 
 [FlexGen](https://proceedings.mlr.press/v202/sheng23a.html) is related work on running large models with limited accelerator memory using offloading and batching.
 
@@ -59,38 +59,29 @@ tokens, and prompts in a batch must share their first token.
 
 ## Results and limits
 
-Below is an example of a single classification. The model outputs only class_probabilities, all other information is added by the classification script.
+Below is a shortened example from a single-article, class-only run. The model
+produces logits; the classification script calculates the class probabilities
+and adds the article metadata and predicted label.
 
- ```json
-   {
-     "pmid": "40713495",
-     "title": "Soft graph clustering for single-cell RNA sequencing data.",
-     "year": "2025",
-     "doi": "10.1186/s12859-025-06231-z",
-     "backend": "async",
-     "batch_size": 8,
-     "token_count": 817,
-     "padded_token_count": 819,
-     "raw_logits": [17.75, 21.125, 28.375, 20.0, 21.25],
-     "class_probabilities": [
-       0.0000242579,
-       0.000708920,
-       0.998233358,
-       0.000230153,
-       0.000803311
-     ],
-     "predicted_class_id": 3,
-     "predicted_class_label": "Other bioinformatics and computational biology",
-     "top1_confidence": 0.99823335844804,
-     "margin": 0.9974300471126892,
-     "normalized_entropy_confidence": 0.9907938460020806,
-     "permitted_mass": 0.9999830972711402,
-     "shared_prefix_length": 310
-   }
- ```
+```json
+{
+  "class_probabilities": [0.0000243, 0.0007089, 0.9982028, 0.0002608, 0.0008033],
+  "raw_logits": [17.75, 21.125, 28.375, 20.125, 21.25],
+  ...
+  "pmid": "40713495",
+  "title": "Soft graph clustering for single-cell RNA sequencing data.",
+  "backend": "per_matrix",
+  "batch_size": 1,
+  "token_count": 817,
+  ...
+  "predicted_class_id": 3,
+  "predicted_class_label": "Other bioinformatics and computational biology",
+  "top1_confidence": 0.9982
+}
+```
 
- The record predicts class 3 (Other bioinformatics and computational biology) with probability 0.9982. There is no ground-truth label (yet) in the artifact, so this is a prediction/confidence example, not an accuracy
- example.
+The model predicts class 3 with confidence 0.9982. This is a prediction, not
+an accuracy measurement: the dataset has no ground-truth labels.
 
 Qwen3.5-27B BF16 on the M4 Air, using length bucketing and a shared prefix:
 
