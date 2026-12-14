@@ -1,4 +1,4 @@
-# 27B LLM on an M4 Air with 16GB of RAM
+# Qwen3.5-27B on a 16GB MacBook Air
 
 *... with caveats*
 
