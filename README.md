@@ -57,6 +57,49 @@ TB405 Air Thunderbolt enclosure.
 Shared-prefix execution is always used. Each prompt must contain at least two
 tokens, and prompts in a batch must share their first token.
 
+## Classification prompt
+
+Each article's title and abstract are inserted into this template, which is
+then wrapped in the model's chat format:
+
+```text
+You are classifying a biomedical research article into exactly one of five mutually exclusive categories.
+
+Categories: {categories}
+
+Choose the most specific category that describes the article's primary research objective. When multiple categories apply, prefer the more specific category (for example, category 1 over category 2 when ancestry inference is the primary objective).
+
+Article title: {title}
+Abstract: {abstract}
+
+Reply with exactly one digit from 1 to 5 and nothing else. Do not explain your answer.
+```
+
+`{title}` and `{abstract}` come from the article. `{categories}` contains
+these labels and their descriptions:
+
+1. Genetic population structure and ancestry inference
+2. Other statistical genetics and genomics
+3. Other bioinformatics and computational biology
+4. Clinical research and epidemiology
+5. Other research
+
+Within a batch (here 8), the tokenized prompts share a common beginning. Conceptually:
+
+```text
+    [ shared | abstract 1 ],
+    [ shared | abstract 2  ],
+    [ shared | abstract 3  ],
+    [ shared | abstract 4  ],
+    [ shared | abstract 5   ],
+    [ shared | abstract 6    ],
+    [ shared | abstract 7     ],
+    [ shared | abstract 8      ]
+```
+
+The shared prefix is processed once. Its exact boundary is determined from the
+tokenized prompts and can vary between batches.
+
 ## Results and limits
 
 Below is a shortened example from a single-article, class-only run. The model
